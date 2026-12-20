@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from fastapi import HTTPException
 
 from app.db import Application
@@ -10,7 +12,7 @@ def require(condition, message):
 
 
 class State:
-    actions = {}
+    actions: ClassVar[dict[str, str]] = {}
 
     def apply(self, item: Application, action: str, role: str, data: Action):
         if action not in self.actions:
@@ -23,7 +25,7 @@ class State:
 
 
 class Submitted(State):
-    actions = {"return": "manager", "start": "manager", "cancel": "client"}
+    actions: ClassVar[dict[str, str]] = {"return": "manager", "start": "manager", "cancel": "client"}
 
     def transition(self, item, action, data):
         if action == "return":
@@ -35,7 +37,7 @@ class Submitted(State):
 
 
 class Revision(State):
-    actions = {"resubmit": "client", "expire": "system", "cancel": "client"}
+    actions: ClassVar[dict[str, str]] = {"resubmit": "client", "expire": "system", "cancel": "client"}
 
     def transition(self, item, action, data):
         if action == "expire":
@@ -46,7 +48,7 @@ class Revision(State):
 
 
 class Checking(State):
-    actions = {"screen": "compliance", "verify": "back_office"}
+    actions: ClassVar[dict[str, str]] = {"screen": "compliance", "verify": "back_office"}
 
     def transition(self, item, action, data):
         require(data.passed is not None, "Нужен результат проверки")
@@ -66,7 +68,7 @@ class Checking(State):
 
 
 class Reviewed(State):
-    actions = {"decide": "system"}
+    actions: ClassVar[dict[str, str]] = {"decide": "system"}
 
     def transition(self, item, action, data):
         if item.compliance_ok and item.details_ok:
@@ -75,7 +77,7 @@ class Reviewed(State):
 
 
 class Ready(State):
-    actions = {"open": "back_office"}
+    actions: ClassVar[dict[str, str]] = {"open": "back_office"}
 
     def transition(self, item, action, data):
         require(data.account_number, "Укажите номер счёта")

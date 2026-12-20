@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, Header, HTTPException, Query
@@ -87,7 +88,7 @@ def create(data: NewApplication, x_role: str = Header(), x_actor: str = Header(p
 
 @app.get(BASE)
 def applications(
-    status: list[str] | None = Query(None),
+    status: Annotated[list[str] | None, Query()] = None,
     created_from: datetime | None = None,
     created_to: datetime | None = None,
     inn: str | None = None,
