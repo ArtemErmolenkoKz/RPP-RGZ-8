@@ -55,7 +55,7 @@ def test_errors():
     assert client.get(BASE + "/" + str(uuid4())).status_code == 404
     assert len(client.get(path + "/history").json()) == 1
     response = client.get(BASE, params={"limit": 101})
-    assert response.status_code == 200
+    assert response.status_code == 422
     assert set(response.json()) == {"error", "detail"}
 
 
