@@ -1,0 +1,368 @@
+<?xml version='1.0' encoding='utf-8'?>
+<b:definitions xmlns:b="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:way="http://www.omg.org/spec/DD/20100524/DI" id="Definitions" targetNamespace="urn:bank:rgz">
+  <b:collaboration id="Collaboration">
+    <b:participant id="Client" name="Клиент — юридическое лицо" />
+    <b:participant id="Bank" name="Банк" processRef="Process" />
+    <b:messageFlow id="edge46" sourceRef="Client" targetRef="start" name="Заявка" />
+    <b:messageFlow id="edge47" sourceRef="Client" targetRef="cancel1" name="Отмена" />
+    <b:messageFlow id="edge48" sourceRef="return" targetRef="Client" name="Запрос" />
+    <b:messageFlow id="edge49" sourceRef="Client" targetRef="wait" name="Документы" />
+    <b:messageFlow id="edge50" sourceRef="Client" targetRef="cancel2" name="Отмена" />
+  </b:collaboration>
+  <b:process id="Process" isExecutable="false">
+    <b:laneSet id="Lanes">
+      <b:lane id="manager" name="Менеджер">
+        <b:flowNodeRef>start</b:flowNodeRef>
+        <b:flowNodeRef>merge</b:flowNodeRef>
+        <b:flowNodeRef>check</b:flowNodeRef>
+        <b:flowNodeRef>cancel1</b:flowNodeRef>
+        <b:flowNodeRef>cancelled</b:flowNodeRef>
+        <b:flowNodeRef>full</b:flowNodeRef>
+        <b:flowNodeRef>return</b:flowNodeRef>
+        <b:flowNodeRef>wait</b:flowNodeRef>
+        <b:flowNodeRef>limit</b:flowNodeRef>
+        <b:flowNodeRef>cancel2</b:flowNodeRef>
+        <b:flowNodeRef>cancelEnd</b:flowNodeRef>
+        <b:flowNodeRef>fork</b:flowNodeRef>
+      </b:lane>
+      <b:lane id="compliance" name="Комплаенс">
+        <b:flowNodeRef>screen</b:flowNodeRef>
+      </b:lane>
+      <b:lane id="office" name="Бэк-офис">
+        <b:flowNodeRef>verify</b:flowNodeRef>
+        <b:flowNodeRef>open</b:flowNodeRef>
+        <b:flowNodeRef>done</b:flowNodeRef>
+      </b:lane>
+      <b:lane id="system" name="Система">
+        <b:flowNodeRef>expired</b:flowNodeRef>
+        <b:flowNodeRef>join</b:flowNodeRef>
+        <b:flowNodeRef>decide</b:flowNodeRef>
+        <b:flowNodeRef>result</b:flowNodeRef>
+        <b:flowNodeRef>reject</b:flowNodeRef>
+      </b:lane>
+    </b:laneSet>
+    <b:startEvent id="start" name="Заявка">
+      <b:outgoing>edge27</b:outgoing>
+      <b:messageEventDefinition id="Def_start" />
+    </b:startEvent>
+    <b:exclusiveGateway id="merge" name="">
+      <b:incoming>edge27</b:incoming>
+      <b:incoming>edge33</b:incoming>
+      <b:outgoing>edge28</b:outgoing>
+    </b:exclusiveGateway>
+    <b:userTask id="check" name="Проверить комплект">
+      <b:incoming>edge28</b:incoming>
+      <b:outgoing>edge29</b:outgoing>
+    </b:userTask>
+    <b:boundaryEvent id="cancel1" name="" attachedToRef="check">
+      <b:outgoing>edge30</b:outgoing>
+      <b:messageEventDefinition id="Def_cancel1" />
+    </b:boundaryEvent>
+    <b:endEvent id="cancelled" name="Отменено">
+      <b:incoming>edge30</b:incoming>
+    </b:endEvent>
+    <b:exclusiveGateway id="full" name="Полный пакет?">
+      <b:incoming>edge29</b:incoming>
+      <b:outgoing>edge31</b:outgoing>
+      <b:outgoing>edge36</b:outgoing>
+    </b:exclusiveGateway>
+    <b:sendTask id="return" name="Запросить документы">
+      <b:incoming>edge31</b:incoming>
+      <b:outgoing>edge32</b:outgoing>
+    </b:sendTask>
+    <b:receiveTask id="wait" name="Получить дополнение">
+      <b:incoming>edge32</b:incoming>
+      <b:outgoing>edge33</b:outgoing>
+    </b:receiveTask>
+    <b:boundaryEvent id="limit" name="3 дня" attachedToRef="wait">
+      <b:outgoing>edge34</b:outgoing>
+      <b:timerEventDefinition id="Def_limit">
+        <b:timeDuration>P3D</b:timeDuration>
+      </b:timerEventDefinition>
+    </b:boundaryEvent>
+    <b:boundaryEvent id="cancel2" name="" attachedToRef="wait">
+      <b:outgoing>edge35</b:outgoing>
+      <b:messageEventDefinition id="Def_cancel2" />
+    </b:boundaryEvent>
+    <b:endEvent id="expired" name="Срок истёк">
+      <b:incoming>edge34</b:incoming>
+    </b:endEvent>
+    <b:endEvent id="cancelEnd" name="Отменено">
+      <b:incoming>edge35</b:incoming>
+    </b:endEvent>
+    <b:parallelGateway id="fork" name="">
+      <b:incoming>edge36</b:incoming>
+      <b:outgoing>edge37</b:outgoing>
+      <b:outgoing>edge38</b:outgoing>
+    </b:parallelGateway>
+    <b:userTask id="screen" name="Проверить клиента">
+      <b:incoming>edge37</b:incoming>
+      <b:outgoing>edge39</b:outgoing>
+    </b:userTask>
+    <b:userTask id="verify" name="Проверить реквизиты">
+      <b:incoming>edge38</b:incoming>
+      <b:outgoing>edge40</b:outgoing>
+    </b:userTask>
+    <b:parallelGateway id="join" name="">
+      <b:incoming>edge39</b:incoming>
+      <b:incoming>edge40</b:incoming>
+      <b:outgoing>edge41</b:outgoing>
+    </b:parallelGateway>
+    <b:serviceTask id="decide" name="Сопоставить заключения">
+      <b:incoming>edge41</b:incoming>
+      <b:outgoing>edge42</b:outgoing>
+    </b:serviceTask>
+    <b:exclusiveGateway id="result" name="Оба положительны?">
+      <b:incoming>edge42</b:incoming>
+      <b:outgoing>edge43</b:outgoing>
+      <b:outgoing>edge44</b:outgoing>
+    </b:exclusiveGateway>
+    <b:endEvent id="reject" name="Отказ">
+      <b:incoming>edge44</b:incoming>
+    </b:endEvent>
+    <b:userTask id="open" name="Открыть счёт">
+      <b:incoming>edge43</b:incoming>
+      <b:outgoing>edge45</b:outgoing>
+    </b:userTask>
+    <b:endEvent id="done" name="Счёт открыт">
+      <b:incoming>edge45</b:incoming>
+    </b:endEvent>
+    <b:sequenceFlow id="edge27" sourceRef="start" targetRef="merge" name="" />
+    <b:sequenceFlow id="edge28" sourceRef="merge" targetRef="check" name="" />
+    <b:sequenceFlow id="edge29" sourceRef="check" targetRef="full" name="" />
+    <b:sequenceFlow id="edge30" sourceRef="cancel1" targetRef="cancelled" name="" />
+    <b:sequenceFlow id="edge31" sourceRef="full" targetRef="return" name="Нет" />
+    <b:sequenceFlow id="edge32" sourceRef="return" targetRef="wait" name="" />
+    <b:sequenceFlow id="edge33" sourceRef="wait" targetRef="merge" name="" />
+    <b:sequenceFlow id="edge34" sourceRef="limit" targetRef="expired" name="" />
+    <b:sequenceFlow id="edge35" sourceRef="cancel2" targetRef="cancelEnd" name="" />
+    <b:sequenceFlow id="edge36" sourceRef="full" targetRef="fork" name="Да" />
+    <b:sequenceFlow id="edge37" sourceRef="fork" targetRef="screen" name="" />
+    <b:sequenceFlow id="edge38" sourceRef="fork" targetRef="verify" name="" />
+    <b:sequenceFlow id="edge39" sourceRef="screen" targetRef="join" name="" />
+    <b:sequenceFlow id="edge40" sourceRef="verify" targetRef="join" name="" />
+    <b:sequenceFlow id="edge41" sourceRef="join" targetRef="decide" name="" />
+    <b:sequenceFlow id="edge42" sourceRef="decide" targetRef="result" name="" />
+    <b:sequenceFlow id="edge43" sourceRef="result" targetRef="open" name="Да" />
+    <b:sequenceFlow id="edge44" sourceRef="result" targetRef="reject" name="Нет" />
+    <b:sequenceFlow id="edge45" sourceRef="open" targetRef="done" name="" />
+  </b:process>
+  <di:BPMNDiagram id="Diagram">
+    <di:BPMNPlane id="Plane" bpmnElement="Collaboration">
+      <di:BPMNShape id="Shape_Client" bpmnElement="Client" isHorizontal="true">
+        <dc:Bounds x="20" y="20" width="1610" height="70" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_Bank" bpmnElement="Bank" isHorizontal="true">
+        <dc:Bounds x="20" y="155" width="1610" height="750" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_manager" bpmnElement="manager" isHorizontal="true">
+        <dc:Bounds x="50" y="155" width="1580" height="260" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_compliance" bpmnElement="compliance" isHorizontal="true">
+        <dc:Bounds x="50" y="415" width="1580" height="140" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_office" bpmnElement="office" isHorizontal="true">
+        <dc:Bounds x="50" y="555" width="1580" height="145" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_system" bpmnElement="system" isHorizontal="true">
+        <dc:Bounds x="50" y="700" width="1580" height="205" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_start" bpmnElement="start">
+        <dc:Bounds x="102" y="282" width="36" height="36" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_merge" bpmnElement="merge">
+        <dc:Bounds x="180" y="275" width="50" height="50" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_check" bpmnElement="check">
+        <dc:Bounds x="280" y="268" width="110" height="64" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_cancel1" bpmnElement="cancel1">
+        <dc:Bounds x="317" y="314" width="36" height="36" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_cancelled" bpmnElement="cancelled">
+        <dc:Bounds x="452" y="357" width="36" height="36" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_full" bpmnElement="full">
+        <dc:Bounds x="465" y="275" width="50" height="50" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_return" bpmnElement="return">
+        <dc:Bounds x="435" y="173" width="110" height="64" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_wait" bpmnElement="wait">
+        <dc:Bounds x="645" y="173" width="110" height="64" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_limit" bpmnElement="limit">
+        <dc:Bounds x="736" y="217" width="36" height="36" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_cancel2" bpmnElement="cancel2">
+        <dc:Bounds x="632" y="217" width="36" height="36" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_expired" bpmnElement="expired">
+        <dc:Bounds x="807" y="812" width="36" height="36" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_cancelEnd" bpmnElement="cancelEnd">
+        <dc:Bounds x="632" y="348" width="36" height="36" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_fork" bpmnElement="fork">
+        <dc:Bounds x="885" y="275" width="50" height="50" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_screen" bpmnElement="screen">
+        <dc:Bounds x="985" y="448" width="110" height="64" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_verify" bpmnElement="verify">
+        <dc:Bounds x="985" y="593" width="110" height="64" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_join" bpmnElement="join">
+        <dc:Bounds x="1145" y="748" width="50" height="50" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_decide" bpmnElement="decide">
+        <dc:Bounds x="1225" y="741" width="110" height="64" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_result" bpmnElement="result">
+        <dc:Bounds x="1385" y="748" width="50" height="50" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_reject" bpmnElement="reject">
+        <dc:Bounds x="1542" y="755" width="36" height="36" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_open" bpmnElement="open">
+        <dc:Bounds x="1355" y="593" width="110" height="64" />
+      </di:BPMNShape>
+      <di:BPMNShape id="Shape_done" bpmnElement="done">
+        <dc:Bounds x="1542" y="607" width="36" height="36" />
+      </di:BPMNShape>
+      <di:BPMNEdge id="DI_edge27" bpmnElement="edge27">
+        <way:waypoint x="138" y="300" />
+        <way:waypoint x="180" y="300" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge28" bpmnElement="edge28">
+        <way:waypoint x="230" y="300" />
+        <way:waypoint x="280" y="300" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge29" bpmnElement="edge29">
+        <way:waypoint x="390" y="300" />
+        <way:waypoint x="465" y="300" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge30" bpmnElement="edge30">
+        <way:waypoint x="335" y="350" />
+        <way:waypoint x="335" y="375" />
+        <way:waypoint x="452" y="375" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge31" bpmnElement="edge31">
+        <way:waypoint x="490" y="275" />
+        <way:waypoint x="490" y="237" />
+        <di:BPMNLabel>
+          <dc:Bounds x="490" y="246" width="70" height="16" />
+        </di:BPMNLabel>
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge32" bpmnElement="edge32">
+        <way:waypoint x="545" y="205" />
+        <way:waypoint x="645" y="205" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge33" bpmnElement="edge33">
+        <way:waypoint x="700" y="173" />
+        <way:waypoint x="700" y="163" />
+        <way:waypoint x="205" y="163" />
+        <way:waypoint x="205" y="275" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge34" bpmnElement="edge34">
+        <way:waypoint x="772" y="235" />
+        <way:waypoint x="825" y="235" />
+        <way:waypoint x="825" y="812" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge35" bpmnElement="edge35">
+        <way:waypoint x="650" y="253" />
+        <way:waypoint x="650" y="348" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge36" bpmnElement="edge36">
+        <way:waypoint x="515" y="300" />
+        <way:waypoint x="885" y="300" />
+        <di:BPMNLabel>
+          <dc:Bounds x="548" y="277" width="70" height="16" />
+        </di:BPMNLabel>
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge37" bpmnElement="edge37">
+        <way:waypoint x="935" y="300" />
+        <way:waypoint x="1040" y="300" />
+        <way:waypoint x="1040" y="448" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge38" bpmnElement="edge38">
+        <way:waypoint x="910" y="325" />
+        <way:waypoint x="910" y="625" />
+        <way:waypoint x="985" y="625" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge39" bpmnElement="edge39">
+        <way:waypoint x="1095" y="480" />
+        <way:waypoint x="1170" y="480" />
+        <way:waypoint x="1170" y="748" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge40" bpmnElement="edge40">
+        <way:waypoint x="1040" y="657" />
+        <way:waypoint x="1040" y="773" />
+        <way:waypoint x="1145" y="773" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge41" bpmnElement="edge41">
+        <way:waypoint x="1195" y="773" />
+        <way:waypoint x="1225" y="773" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge42" bpmnElement="edge42">
+        <way:waypoint x="1335" y="773" />
+        <way:waypoint x="1385" y="773" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge43" bpmnElement="edge43">
+        <way:waypoint x="1410" y="748" />
+        <way:waypoint x="1410" y="657" />
+        <di:BPMNLabel>
+          <dc:Bounds x="1415" y="705" width="70" height="16" />
+        </di:BPMNLabel>
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge44" bpmnElement="edge44">
+        <way:waypoint x="1435" y="773" />
+        <way:waypoint x="1542" y="773" />
+        <di:BPMNLabel>
+          <dc:Bounds x="1450" y="750" width="70" height="16" />
+        </di:BPMNLabel>
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge45" bpmnElement="edge45">
+        <way:waypoint x="1465" y="625" />
+        <way:waypoint x="1542" y="625" />
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge46" bpmnElement="edge46">
+        <way:waypoint x="120" y="90" />
+        <way:waypoint x="120" y="282" />
+        <di:BPMNLabel>
+          <dc:Bounds x="120" y="114" width="70" height="16" />
+        </di:BPMNLabel>
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge47" bpmnElement="edge47">
+        <way:waypoint x="264" y="90" />
+        <way:waypoint x="264" y="332" />
+        <way:waypoint x="317" y="332" />
+        <di:BPMNLabel>
+          <dc:Bounds x="265" y="114" width="70" height="16" />
+        </di:BPMNLabel>
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge48" bpmnElement="edge48">
+        <way:waypoint x="490" y="173" />
+        <way:waypoint x="490" y="90" />
+        <di:BPMNLabel>
+          <dc:Bounds x="495" y="114" width="70" height="16" />
+        </di:BPMNLabel>
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge49" bpmnElement="edge49">
+        <way:waypoint x="725" y="90" />
+        <way:waypoint x="725" y="173" />
+        <di:BPMNLabel>
+          <dc:Bounds x="730" y="114" width="70" height="16" />
+        </di:BPMNLabel>
+      </di:BPMNEdge>
+      <di:BPMNEdge id="DI_edge50" bpmnElement="edge50">
+        <way:waypoint x="610" y="90" />
+        <way:waypoint x="610" y="235" />
+        <way:waypoint x="632" y="235" />
+        <di:BPMNLabel>
+          <dc:Bounds x="610" y="114" width="70" height="16" />
+        </di:BPMNLabel>
+      </di:BPMNEdge>
+    </di:BPMNPlane>
+  </di:BPMNDiagram>
+</b:definitions>

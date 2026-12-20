@@ -25,7 +25,7 @@ if __name__ == "__main__":
                 if response.status == 200:
                     print("GET /health", response.status, json.load(response))
                     break
-        except URLError:
+        except (URLError, ConnectionError, TimeoutError):
             time.sleep(2)
     else:
         raise RuntimeError("Сервис не готов")

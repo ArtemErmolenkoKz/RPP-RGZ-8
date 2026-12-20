@@ -23,3 +23,33 @@ docker compose down
 
 Данные хранятся в именованном томе. Для повторного запуска используйте прежний пароль.
 В GitHub Actions задайте POSTGRES_PASSWORD в Secrets → Actions.
+
+## Пример работы с API
+
+Базовый путь — `/api/v1/account-applications`. Заголовки для записи — `X-Role` и
+`X-Actor` (имя исполнителя латиницей). В Swagger используйте UUID созданной заявки.
+Пример тела POST для клиента (роль `client`):
+
+```json
+{"company":"ООО Пример","inn":"1234567890","director":"Иванов","address":"Новосибирск","currency":"RUB","documents_complete":true}
+```
+
+Далее отправляйте POST на `/{id}/actions/{action}` относительно базового пути.
+
+| Действие | X-Role | Тело |
+|---|---|---|
+| start | manager | `{}` |
+| screen | compliance | `{"passed":true}` |
+| verify | back_office | `{"passed":true}` |
+| decide | system | `{}` |
+| open | back_office | `{"account_number":"40702810000000000001"}` |
+
+Результаты проверок можно отправить в любом порядке. У каждой заявки свой номер
+счёта. История доступна через GET `/{id}/history`, список действий — GET
+`/{id}/actions` с заголовком X-Role. Для неполного пакета менеджер вызывает
+`return` с комментарием. Клиент вызывает `resubmit` с `documents_complete=true`
+или отменяет заявку. По истечении трёх дней на доработку роль system вызывает
+`expire` вручную. Аутентификация, реальная проверка документов и банковские
+операции в учебную модель не входят.
+
+[Процесс BPMN](docs/process.png) · [Диаграмма состояний](docs/states.png) · [Таблица переходов](docs/transitions.md)
